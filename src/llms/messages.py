@@ -67,19 +67,19 @@ async def get_next_message_openai(model: Model, inputs: list[dict[str, str]]) ->
 async def get_next_message_openrouter(
     model: Model,
     inputs: list[dict[str, str]],
+    api_key: str,
 ) -> str:
     client = AsyncOpenAI(
-        api_key=os.environ["OPENROUTER_API_KEY"],
+        api_key=api_key,
         timeout=500,
         max_retries=10,
         base_url="https://openrouter.ai/api/v1",
     )
     completion = await client.chat.completions.create(
         model=model.value,
-        max_tokens=50_000,
-        max_completion_tokens=50_000,
+        max_tokens=4096,
         messages=inputs,
-        temperature=1,
+        temperature=0,
     )
     # debug(completion)
     return completion.choices[0].message.content
