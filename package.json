@@ -1,0 +1,23 @@
+{
+  "name": "arc-solver",
+  "version": "1.0.0",
+  "description": "A wrapper for the ARC puzzle solver.",
+  "main": "index.js",
+  "bin": {
+    "arc-solve": "./index.js"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "arc",
+    "puzzle",
+    "solver"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.12.2",
+    "yargs": "^17.7.2"
+  }
+}
