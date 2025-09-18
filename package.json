@@ -1,7 +1,7 @@
 {
-  "name": "arc-solver",
+  "name": "arc-solver-cli",
   "version": "1.0.0",
-  "description": "A wrapper for the ARC puzzle solver.",
+  "description": "A CLI for the ARC puzzle solver.",
   "main": "index.js",
   "bin": {
     "arc-solve": "./index.js"
@@ -16,8 +16,8 @@
   ],
   "author": "",
   "license": "ISC",
-  "dependencies": {
-    "axios": "^1.12.2",
-    "yargs": "^17.7.2"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/user/repo.git"
   }
 }

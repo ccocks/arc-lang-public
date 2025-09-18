@@ -56,6 +56,8 @@ class Model(str, Enum):
     cerebras_gpt_oss_120b = "gpt-oss-120b"
     groq_gpt_oss_120b = "openai/gpt-oss-120b"
 
+    nvidia_nim = "nvidia/nim"
+
 
 class ModelConfig(BaseModel):
     max_tokens: int

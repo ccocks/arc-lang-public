@@ -382,7 +382,7 @@ async def get_score_from_instructions(
     return instructions_score
 
 
-async def get_instructions_from_challenge(c: Challenge, step: Step) -> str:
+async def get_instructions_from_challenge(c: Challenge, step: Step, config: RunConfig) -> str:
     with log.span("get_instructions_from_challenge", step=step.model_dump()):
         messages = [
             {
@@ -403,21 +403,23 @@ async def get_instructions_from_challenge(c: Challenge, step: Step) -> str:
             structure=InstructionsResponse,
             messages=messages,
             model=step.instruction_model,
+            api_key=config.api_key,
+            base_url=config.base_url,
         )
         return instructions.instructions
 
 
 async def get_instruction_score_from_challenge(
-    c: Challenge, step: Step
+    c: Challenge, step: Step, config: RunConfig
 ) -> InstructionsScore:
-    instructions = await get_instructions_from_challenge(c=c, step=step)
+    instructions = await get_instructions_from_challenge(c=c, step=step, config=config)
     log.debug("Instructions generated", instructions=instructions)
     return await get_score_from_instructions(c=c, instructions=instructions, step=step)
 
 
-async def get_instruction_scores(c: Challenge, step: Step) -> list[InstructionsScore]:
+async def get_instruction_scores(c: Challenge, step: Step, config: RunConfig) -> list[InstructionsScore]:
     futures = [
-        get_instruction_score_from_challenge(c=c, step=step) for _ in range(step.times)
+        get_instruction_score_from_challenge(c=c, step=step, config=config) for _ in range(step.times)
     ]
     results: list[InstructionsScore] = await asyncio.gather(
         *futures, return_exceptions=True
@@ -666,14 +668,14 @@ async def get_answer_grids(*, c: Challenge, config: RunConfig) -> tuple[Guess, G
     for step in config.steps:
         with log.span("step starting", step=step):
             if isinstance(step, Step):
-                instruction_scores.extend(await get_instruction_scores(c=c, step=step))
+                instruction_scores.extend(await get_instruction_scores(c=c, step=step, config=config))
             else:
                 futures = []
                 if isinstance(step, StepRevision):
                     for score in instruction_scores[0 : step.top_scores_used]:
                         for _ in range(step.times_per_top_score):
                             futures.append(
-                                score.get_revised_instructions(c=c, step=step)
+                                score.get_revised_instructions(c=c, step=step, config=config)
                             )
                 elif isinstance(step, StepRevisionPool):
                     for _ in range(step.times):
@@ -683,6 +685,7 @@ async def get_answer_grids(*, c: Challenge, config: RunConfig) -> tuple[Guess, G
                                     c=c,
                                     scores=instruction_scores[0 : step.top_scores_used],
                                     step=step,
+                                    config=config,
                                 )
                             )
                         else:
@@ -702,7 +705,7 @@ async def get_answer_grids(*, c: Challenge, config: RunConfig) -> tuple[Guess, G
                     log.debug("Revised instruction", instruction=revised_instruction)
                     futures.append(
                         get_score_from_instructions(
-                            c=c, instructions=revised_instruction, step=step
+                            c=c, instructions=revised_instruction, step=step, config=config
                         )
                     )
                 new_instruction_scores: list[InstructionsScore] = list(

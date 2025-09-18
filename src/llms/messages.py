@@ -64,16 +64,17 @@ async def get_next_message_openai(model: Model, inputs: list[dict[str, str]]) ->
     return response.output_text
 
 
-async def get_next_message_openrouter(
+async def get_next_message_openai_compatible(
     model: Model,
     inputs: list[dict[str, str]],
     api_key: str,
+    base_url: str,
 ) -> str:
     client = AsyncOpenAI(
         api_key=api_key,
         timeout=500,
         max_retries=10,
-        base_url="https://openrouter.ai/api/v1",
+        base_url=base_url,
     )
     completion = await client.chat.completions.create(
         model=model.value,
@@ -89,19 +90,12 @@ async def get_next_message_deepseek(
     model: Model,
     inputs: list[dict[str, str]],
 ) -> str:
-    client = AsyncOpenAI(
+    return await get_next_message_openai_compatible(
+        model=model,
+        inputs=inputs,
         api_key=os.environ["DEEPSEEK_API_KEY"],
-        timeout=300,
-        max_retries=10,
         base_url="https://api.deepseek.com",
     )
-    response = await client.chat.completions.create(
-        model=model.value,
-        max_tokens=8192,
-        messages=inputs,
-    )
-    # debug(response)
-    return response.choices[0].message.content
 
 
 async def get_next_message_anthropic(

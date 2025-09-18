@@ -32,3 +32,6 @@ class RunConfig(BaseModel):
     max_concurrent_tasks: int
 
     steps: list[Step | StepRevision | StepRevisionPool]
+
+    api_key: str | None = None
+    base_url: str | None = None

@@ -125,12 +125,6 @@ deepseek_client = AsyncOpenAI(
     timeout=2500,
     max_retries=2,
 )
-openrouter_client = AsyncOpenAI(
-    api_key=os.environ["OPENROUTER_API_KEY"],
-    base_url="https://openrouter.ai/api/v1",
-    timeout=2500,
-    max_retries=2,
-)
 gemini_client = genai.Client(
     api_key=os.environ["GEMINI_API_KEY"],
 )
@@ -145,6 +139,8 @@ async def get_next_structure(
     structure: type[BMType],  # type[T]
     model: Model,
     messages: list,
+    api_key: str | None = None,
+    base_url: str | None = None,
 ) -> BMType:
     res_id = random_str(k=6)
 
@@ -209,9 +205,10 @@ async def get_next_structure(
                 Model.openrouter_grok_4,
                 Model.openrouter_horizon_alpha,
                 Model.openrouter_gpt_oss_120b,
+                Model.nvidia_nim,
             ]:
-                res = await _get_next_structure_openrouter(
-                    structure=structure, model=model, messages=messages
+                res = await _get_next_structure_openai_compatible(
+                    structure=structure, model=model, messages=messages, api_key=api_key, base_url=base_url
                 )
             else:
                 raise Exception(f"Invalid model {model}.")
@@ -244,6 +241,8 @@ async def _get_next_structure_openai(
     structure: type[BMType],  # type[T]
     model: Model,
     messages: list,
+    api_key: str | None = None,
+    base_url: str | None = None,
 ) -> BMType:
     if model in [Model.o3, Model.o4_mini, Model.o3_pro, Model.gpt_5]:
         reasoning = {"effort": "high"}
@@ -587,12 +586,12 @@ async def _get_next_structure_deepseek(
     messages = update_messages_deepseek(messages=messages, structure=structure)
 
     # Use JSON mode
-    response = await deepseek_client.chat.completions.create(
-        model=model.value,
+    return await _get_next_structure_openai_compatible(
+        structure=structure,
+        model=model,
         messages=messages,
-        response_format={"type": "json_object"},
-        max_tokens=MAX_TOKENS_DEEPSEEK_D[model],
-        # temperature=0.3,  # Lower temperature for more consistent JSON output
+        api_key=api_key or os.environ["DEEPSEEK_API_KEY"],
+        base_url=base_url or "https://api.deepseek.com",
     )
 
     # Parse the JSON response
@@ -675,10 +674,12 @@ def update_messages_gemini(messages: list[dict]) -> str:
 
 
 @retry_with_backoff(max_retries=20)
-async def _get_next_structure_openrouter(
+async def _get_next_structure_openai_compatible(
     structure: type[BMType],  # type[T]
     model: Model,
     messages: list,
+    api_key: str,
+    base_url: str,
 ) -> BMType:
     import json
 
@@ -742,7 +743,13 @@ async def _get_next_structure_openrouter(
     # if model in [Model.openrouter_glm]:
     #     extra_body["reasoning"]["enabled"] = True
 
-    response = await openrouter_client.chat.completions.create(
+    client = AsyncOpenAI(
+        api_key=api_key,
+        base_url=base_url,
+        timeout=2500,
+        max_retries=2,
+    )
+    response = await client.chat.completions.create(
         model=model.value,
         messages=messages,
         response_format=response_format,

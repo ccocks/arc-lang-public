@@ -8,7 +8,7 @@ from src.llms.messages import (
     get_next_message_deepseek,
     get_next_message_gemini,
     get_next_message_openai,
-    get_next_message_openrouter,
+    get_next_message_openai_compatible,
 )
 from src.llms.models import Model
 from src.llms.structured import get_next_structure
@@ -105,8 +105,7 @@ func_to_llm = {
     },
     get_next_message_anthropic: {Model.sonnet_3_7, Model.sonnet_3_5},
     get_next_message_gemini: {Model.gemini_2_5},
-    get_next_message_deepseek: {Model.deepseek_chat, Model.deepseek_reasoner},
-    get_next_message_openrouter: {
+    get_next_message_openai_compatible: {
         Model.openrouter_sonnet_3_7_thinking,
         Model.openrouter_gemini_2_5_free,
         Model.openrouter_deepseek_3_free,
@@ -117,6 +116,9 @@ func_to_llm = {
         Model.openrouter_sonnet_3_7,
         Model.openrouter_optimus_alpha,
         Model.openrouter_deepseek_r1_free,
+        Model.deepseek_chat,
+        Model.deepseek_reasoner,
+        Model.nvidia_nim,
     },
 }
 

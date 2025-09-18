@@ -15,4 +15,5 @@ wheels/
 attempts/
 .DS_Store
 logs/
-node_modules/
+temp_challenges/
+temp_attempts/
